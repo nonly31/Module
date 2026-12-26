@@ -99,13 +99,13 @@ public:
 			case ImGuiToastType_None:
 				return NULL;
 			case ImGuiToastType_Success:
-				return "Orion";
+				return "Pollery";
 			case ImGuiToastType_Warning:
-				return "Orion";
+				return "Pollery";
 			case ImGuiToastType_Error:
-				return "Orion";
+				return "Pollery";
 			case ImGuiToastType_Info:
-				return "Orion";
+				return "Pollery";
 			default:
 				return NULL;
 			}
