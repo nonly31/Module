@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "core/globals.hpp"
-#include "renderer/ui/orion_mark.hpp"
+#include "renderer/ui/pollery_mark.hpp"
 #include "renderer/ui/roblox_icons.hpp"
 #include "renderer/ui/solar_icons.hpp"
 
@@ -317,7 +317,7 @@ struct editor_tab_t
     editor_tab_t(const std::string& n = ("tab")) : name(n) {}
 };
 
-// Creates Scripts/ inside the shared Orion data folder and seeds any missing
+// Creates Scripts/ inside the shared Pollery data folder and seeds any missing
 // built-in scripts there. Existing files are left untouched so edits persist.
 void ensure_builtin_scripts();
 
@@ -380,13 +380,13 @@ class c_ui
     static inline void* icon_atlas = nullptr;
     // D3D11 shader resource view of the Roblox class-icon atlas (Explorer rows).
     static inline void* explorer_icon_atlas = nullptr;
-    // D3D11 shader resource view of the hi-res Orion mark (About header).
-    static inline void* orion_mark_atlas = nullptr;
+    // D3D11 shader resource view of the hi-res Pollery mark (About header).
+    static inline void* pollery_mark_atlas = nullptr;
 };
 
 inline std::unique_ptr<c_ui> ui = std::make_unique<c_ui>();
 
-// ----- External UI (OrionUI) integration -----------------------------------
+// ----- External UI (PolleryUI) integration -----------------------------------
 // When the module is injected from the external WebUI, the internal main panel
 // stays hidden (notifications and the explorer tool overlay keep rendering).
 bool IsExternalUIMode();

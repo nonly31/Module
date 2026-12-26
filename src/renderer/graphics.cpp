@@ -736,7 +736,7 @@ namespace
 {
 std::string g_clipboard_fallback;
 
-const char* OrionGetClipboardText(void*)
+const char* PolleryGetClipboardText(void*)
 {
     for (int attempt = 0; attempt < 8; ++attempt)
     {
@@ -768,7 +768,7 @@ const char* OrionGetClipboardText(void*)
     return g_clipboard_fallback.c_str();
 }
 
-void OrionSetClipboardText(void*, const char* text)
+void PollerySetClipboardText(void*, const char* text)
 {
     if (!text)
         text = "";
@@ -832,8 +832,8 @@ bool module::core::graphics::c_graphics::initialize_imgui()
     }
 
     ImGui_ImplWin32_Init(window_handle);
-    io.GetClipboardTextFn = OrionGetClipboardText;
-    io.SetClipboardTextFn = OrionSetClipboardText;
+    io.GetClipboardTextFn = PolleryGetClipboardText;
+    io.SetClipboardTextFn = PollerySetClipboardText;
     io.ClipboardUserData = nullptr;
     ImGui_ImplDX11_Init(d3d11_device, d3d11_devicecontext);
 
@@ -1104,11 +1104,11 @@ bool module::core::graphics::c_graphics::initialize_imgui()
         }
     }
 
-    // And the hi-res Orion mark (drawn larger than any atlas cell allows).
+    // And the hi-res Pollery mark (drawn larger than any atlas cell allows).
     {
         D3D11_TEXTURE2D_DESC desc{};
-        desc.Width = (UINT)ui::orion_mark_width;
-        desc.Height = (UINT)ui::orion_mark_height;
+        desc.Width = (UINT)ui::pollery_mark_width;
+        desc.Height = (UINT)ui::pollery_mark_height;
         desc.MipLevels = 1;
         desc.ArraySize = 1;
         desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -1117,15 +1117,15 @@ bool module::core::graphics::c_graphics::initialize_imgui()
         desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 
         D3D11_SUBRESOURCE_DATA data{};
-        data.pSysMem = ui::orion_mark_rgba;
-        data.SysMemPitch = (UINT)ui::orion_mark_width * 4;
+        data.pSysMem = ui::pollery_mark_rgba;
+        data.SysMemPitch = (UINT)ui::pollery_mark_width * 4;
 
         ID3D11Texture2D* texture = nullptr;
         if (SUCCEEDED(d3d11_device->CreateTexture2D(&desc, &data, &texture)))
         {
             ID3D11ShaderResourceView* view = nullptr;
             if (SUCCEEDED(d3d11_device->CreateShaderResourceView(texture, nullptr, &view)))
-                ui::c_ui::orion_mark_atlas = view;
+                ui::c_ui::pollery_mark_atlas = view;
             texture->Release();
         }
     }
@@ -1328,12 +1328,12 @@ HRESULT WINAPI module::core::graphics::c_graphics::hk_present(IDXGISwapChain* sw
             // hidden/faded out.
             if (ImGui::IsNotificationDrawList(list))
                 continue;
-            // Only the main panel (##orion_root) fades with ui_alpha. Everything
+            // Only the main panel (##pollery_root) fades with ui_alpha. Everything
             // else — background/foreground drawing lists, notifications, popups,
             // floating properties/script windows and Lua ImGui windows — stays
             // at full opacity while the main panel is hidden.
             const char* owner = list->_OwnerName ? list->_OwnerName : "";
-            if (std::strcmp(owner, "##orion_root") != 0)
+            if (std::strcmp(owner, "##pollery_root") != 0)
                 continue;
             for (int v = 0; v < list->VtxBuffer.Size; ++v)
             {

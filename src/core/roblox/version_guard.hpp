@@ -4,7 +4,7 @@
 
 // Validates that the injected RobloxPlayerBeta.exe matches the offsets this
 // module was built against. The result is cached for the process lifetime.
-// ORION_ALLOW_UNSUPPORTED_CLIENT=1 bypasses the block for development.
+// POLLERY_ALLOW_UNSUPPORTED_CLIENT=1 bypasses the block for development.
 namespace VersionGuard
 {
 struct Result

@@ -157,7 +157,7 @@ void AutoExec::Initialize()
         return;
 
     // The autoexec folder lives next to the workspace folder, e.g.
-    // %APPDATA%\Orion\autoexec beside %APPDATA%\Orion\workspace.
+    // %APPDATA%\Pollery\autoexec beside %APPDATA%\Pollery\workspace.
     Shared::autoexecute_folder = Shared::workspace_folder.parent_path() / ModuleInfo::AutoExecSubdir;
 
     std::error_code Ec;

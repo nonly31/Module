@@ -1,6 +1,6 @@
 -- Deterministic local smoke suite. No network access, no external downloads.
 -- Run in the executor UI or via: python tools/ci_smoke.py --live
--- Writes orion_smoke_result.json into the Orion workspace.
+-- Writes pollery_smoke_result.json into the Pollery workspace.
 
 local HttpService = game:GetService("HttpService")
 
@@ -21,7 +21,7 @@ local function assertEqual(actual, expected, label)
 end
 
 check("base64 roundtrip", function()
-    local payload = "orion\0smoke\255"
+    local payload = "pollery\0smoke\255"
     assertEqual(base64decode(base64encode(payload)), payload, "payload")
 end)
 
@@ -30,13 +30,13 @@ check("sha256 known vector", function()
 end)
 
 check("lz4 roundtrip", function()
-    local payload = string.rep("orion-smoke-", 64)
+    local payload = string.rep("pollery-smoke-", 64)
     local packed = lz4compress(payload)
     assertEqual(lz4decompress(packed, #payload), payload, "payload")
 end)
 
 check("zstd roundtrip", function()
-    local payload = string.rep("orion-smoke-", 64)
+    local payload = string.rep("pollery-smoke-", 64)
     local packed = zstdcompress(payload)
     assertEqual(zstddecompress(packed), payload, "payload")
 end)
@@ -49,7 +49,7 @@ check("json roundtrip", function()
 end)
 
 check("filesystem roundtrip", function()
-    local path = "__orion_smoke_tmp.txt"
+    local path = "__pollery_smoke_tmp.txt"
     writefile(path, "buffer-data")
     assertEqual(isfile(path), true, "isfile")
     assertEqual(readfile(path), "buffer-data", "readfile")
@@ -73,9 +73,9 @@ end)
 check("getgenv identity", function()
     local env = getgenv()
     assertEqual(type(env), "table", "getgenv type")
-    env.__orion_smoke_marker = 4080
-    assertEqual(getgenv().__orion_smoke_marker, 4080, "marker")
-    env.__orion_smoke_marker = nil
+    env.__pollery_smoke_marker = 4080
+    assertEqual(getgenv().__pollery_smoke_marker, 4080, "marker")
+    env.__pollery_smoke_marker = nil
 end)
 
 check("instance lookup", function()
@@ -116,8 +116,8 @@ check("getperf_history returns bounded records", function()
 end)
 
 check("api manifest metadata table is populated", function()
-    assertEqual(type(__orion_api_meta), "function", "meta function")
-    local meta = __orion_api_meta()
+    assertEqual(type(__pollery_api_meta), "function", "meta function")
+    local meta = __pollery_api_meta()
     assertEqual(type(meta.getperf), "table", "getperf metadata")
     assertEqual(type(meta.getperf.signature), "string", "signature")
     assertEqual(type(meta.getperf.description), "string", "description")
@@ -168,5 +168,5 @@ local report = {
     results = results,
 }
 local encoded = HttpService:JSONEncode(report)
-writefile("orion_smoke_result.json", encoded)
-print(string.format("[orion-smoke] %d/%d passed (%d failed)", passed, #results, failed))
+writefile("pollery_smoke_result.json", encoded)
+print(string.format("[pollery-smoke] %d/%d passed (%d failed)", passed, #results, failed))

@@ -12,7 +12,7 @@ const transparent = transparentArg === '1';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const PORT = 9431 + Math.floor(Math.random() * 200);
 const tmp = os.tmpdir();
-const prof = path.join(tmp, 'orion_edge_shot_' + Date.now());
+const prof = path.join(tmp, 'pollery_edge_shot_' + Date.now());
 
 const proc = spawn(EDGE, ['--headless=new', '--no-sandbox', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, `--user-data-dir=${prof}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

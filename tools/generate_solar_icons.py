@@ -57,8 +57,8 @@ ICONS = [
     ("ICON_DOTS", "menu-dots-bold"),
     ("ICON_PIN", "pin-bold"),
     ("ICON_HISTORY", "history-bold"),
-    # Not a Solar icon: the Orion mark from ../UI/logo-mark.png, rasterized locally below.
-    ("ICON_ORION_MARK", None),
+    # Not a Solar icon: the Pollery mark from ../UI/logo-mark.png, rasterized locally below.
+    ("ICON_POLLERY_MARK", None),
 ]
 
 CELL = 64
@@ -89,8 +89,8 @@ def main():
             "</style></head><body><div class=\"g\">%s</div></body></html>"
             % (COLS, CELL, rows, CELL, CELL, CELL, CELL, CELL, "".join(cells)))
     tmp = os.environ.get("TEMP", ".")
-    page = os.path.join(tmp, "orion_solar_icons.html")
-    shot = os.path.join(tmp, "orion_solar_icons.png")
+    page = os.path.join(tmp, "pollery_solar_icons.html")
+    shot = os.path.join(tmp, "pollery_solar_icons.png")
     with open(page, "w", encoding="utf-8") as f:
         f.write(html)
     if os.path.exists(shot):
@@ -101,7 +101,7 @@ def main():
     img = Image.open(shot).convert("RGBA")
     if img.size != (COLS * CELL, rows * CELL):
         raise SystemExit(f"unexpected screenshot size {img.size}")
-    # Local cell: paste the Orion mark (white on transparency in UI/logo-mark.png)
+    # Local cell: paste the Pollery mark (white on transparency in UI/logo-mark.png)
     # into its empty grid cell, fitted with a small margin like the SVG cells.
     for i, (_, name) in enumerate(ICONS):
         if name is not None:
@@ -137,7 +137,7 @@ def main():
     lines.append("")
     lines.append("// Solar Icons (https://solar-icons.dev), bold style (solid filled), 24x24 grid.")
     lines.append("// Rasterized from the Iconify \"solar\" mirror of the same set by headless Edge.")
-    lines.append("// Last cell (ICON_ORION_MARK) is the Orion mark from module/assets/logo-mark.png.")
+    lines.append("// Last cell (ICON_POLLERY_MARK) is the Pollery mark from module/assets/logo-mark.png.")
     lines.append("// Regenerate with tools/generate_solar_icons.py. Do not edit by hand.")
     lines.append("namespace module::core::graphics::ui")
     lines.append("{")
@@ -176,7 +176,7 @@ def main():
     canvas = Image.new("RGBA", (max(aw * 3, aw * 4), ah * 4 + 60), (16, 17, 21, 255))
     canvas.paste(bg.resize((aw * 4, ah * 4), Image.NEAREST), (0, 0))
     canvas.alpha_composite(strip, (0, ah * 4 + 10))
-    prev_path = os.path.join(os.environ.get("TEMP", "."), "orion_solar_icons_preview.png")
+    prev_path = os.path.join(os.environ.get("TEMP", "."), "pollery_solar_icons_preview.png")
     canvas.convert("RGB").save(prev_path)
     print("preview", prev_path)
 

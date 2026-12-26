@@ -78,7 +78,7 @@ LogFileState MakeState()
                                    FILE_ATTRIBUTE_NORMAL, nullptr);
     }
 
-    // Fallback for manual-mapped DLLs or read-only directories: %LOCALAPPDATA%\Orion\Logs.log
+    // Fallback for manual-mapped DLLs or read-only directories: %LOCALAPPDATA%\Pollery\Logs.log
     if (state.handle == INVALID_HANDLE_VALUE)
     {
         char localAppData[MAX_PATH]{};
@@ -86,7 +86,7 @@ LogFileState MakeState()
         if (len > 0 && len < MAX_PATH - 32)
         {
             char dirPath[MAX_PATH]{};
-            snprintf(dirPath, MAX_PATH, "%s\\Orion", localAppData);
+            snprintf(dirPath, MAX_PATH, "%s\\Pollery", localAppData);
             CreateDirectoryA(dirPath, nullptr);
             snprintf(state.path, MAX_PATH, "%s\\Logs.log", dirPath);
             snprintf(state.prevPath, MAX_PATH, "%s\\Logs.prev.log", dirPath);
@@ -336,7 +336,7 @@ void Log_Level(LogLevel level, const char* source, const char* fmt, ...)
 {
     // The in-memory module log buffer (internal UI Console tab / bridge
     // logs.list) always records Info+ entries; only Logs.log on disk is gated
-    // by %APPDATA%\Orion\logs.on.
+    // by %APPDATA%\Pollery\logs.on.
     if (level == LogLevel::Off || static_cast<uint8_t>(level) < static_cast<uint8_t>(LogFile::GetLevel()))
         return;
 

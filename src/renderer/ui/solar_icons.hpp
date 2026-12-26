@@ -2,7 +2,7 @@
 
 // Solar Icons (https://solar-icons.dev), bold style (solid filled), 24x24 grid.
 // Rasterized from the Iconify "solar" mirror of the same set by headless Edge.
-// Last cell (ICON_ORION_MARK) is the Orion mark from module/assets/logo-mark.png.
+// Last cell (ICON_POLLERY_MARK) is the Pollery mark from module/assets/logo-mark.png.
 // Regenerate with tools/generate_solar_icons.py. Do not edit by hand.
 namespace module::core::graphics::ui
 {
@@ -60,7 +60,7 @@ enum icon_id
     ICON_DOTS,
     ICON_PIN,
     ICON_HISTORY,
-    ICON_ORION_MARK,
+    ICON_POLLERY_MARK,
     ICON_COUNT
 };
 

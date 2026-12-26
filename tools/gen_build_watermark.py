@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the per-build watermark header consumed by Orion.
+"""Generate the per-build watermark header consumed by Pollery.
 
 The generated header is intentionally not committed: every build regenerates it
-from the current source tree + commit + optional ORION_BUILD_SALT. The values
+from the current source tree + commit + optional POLLERY_BUILD_SALT. The values
 are split into several 32-bit parts so individual consumers only see slices.
 """
 
@@ -14,8 +14,8 @@ import os
 import subprocess
 from pathlib import Path
 
-BRAND_ID = "orion-b0a7d408"
-BRAND_TAG = 0x4F52494F  # 'ORIO'
+BRAND_ID = "pollery-b0a7d408"
+BRAND_TAG = 0x504F4C4C  # 'POLL'
 GROUP_COUNT = 6
 
 MASK64 = (1 << 64) - 1
@@ -100,7 +100,7 @@ def lua_blob_header(root: Path, parts: list[int]) -> str:
         "",
         "#include <cstdint>",
         "",
-        "namespace OrionLuaBlobs",
+        "namespace PolleryLuaBlobs",
         "{",
         "struct Blob",
         "{",
@@ -129,7 +129,7 @@ def lua_blob_header(root: Path, parts: list[int]) -> str:
     lines.append(f"inline constexpr Blob Blobs[{len(SCRIPTS)}] = {{")
     lines.extend(entries)
     lines.append("};")
-    lines.append("} // namespace OrionLuaBlobs")
+    lines.append("} // namespace PolleryLuaBlobs")
     lines.append("")
     return "\n".join(lines)
 
@@ -171,7 +171,7 @@ def source_tree_hash(root: Path) -> str:
                 continue
             entries.append((rel, path))
     digest = hashlib.sha256()
-    digest.update(b"orion-source-tree-v1\n")
+    digest.update(b"pollery-source-tree-v1\n")
     for rel, path in sorted(entries):
         digest.update(rel.encode("utf-8"))
         digest.update(b"\0")
@@ -182,12 +182,12 @@ def source_tree_hash(root: Path) -> str:
 def generate(root: Path) -> str:
     commit = git_commit(root)
     tree_hash = source_tree_hash(root)
-    salt = os.environ.get("ORION_BUILD_SALT", "").strip()
-    seed_text = f"orion-build-v2|{BRAND_ID}|{commit}|{tree_hash}|{salt}"
+    salt = os.environ.get("POLLERY_BUILD_SALT", "").strip()
+    seed_text = f"pollery-build-v2|{BRAND_ID}|{commit}|{tree_hash}|{salt}"
     seed = hashlib.sha256(seed_text.encode("utf-8")).digest()
     build_id = seed.hex()[:16].upper()
 
-    parts_digest = hashlib.sha256(b"orion-watermark-parts|" + seed).digest()
+    parts_digest = hashlib.sha256(b"pollery-watermark-parts|" + seed).digest()
     parts = [
         int.from_bytes(parts_digest[i * 4 : i * 4 + 4], "little")
         for i in range(8)
@@ -203,12 +203,12 @@ def generate(root: Path) -> str:
         "",
         "#include <cstdint>",
         "",
-        f'#define ORION_BUILD_ID_STR "{build_id}"',
-        f'#define ORION_COMMIT_STR "{commit}"',
-        f'#define ORION_SOURCE_HASH_STR "{tree_hash}"',
-        f'#define ORION_BRAND_ID_STR "{BRAND_ID}"',
+        f'#define POLLERY_BUILD_ID_STR "{build_id}"',
+        f'#define POLLERY_COMMIT_STR "{commit}"',
+        f'#define POLLERY_SOURCE_HASH_STR "{tree_hash}"',
+        f'#define POLLERY_BRAND_ID_STR "{BRAND_ID}"',
         "",
-        "namespace OrionWatermark",
+        "namespace PolleryWatermark",
         "{",
         f'inline constexpr char BuildId[] = "{build_id}";',
         f'inline constexpr char Commit[] = "{commit}";',
@@ -222,7 +222,7 @@ def generate(root: Path) -> str:
         "inline constexpr uint32_t GroupChecksum[6] = {",
         "    " + ", ".join(f"0x{c:08X}u" for c in group_checks),
         "};",
-        "} // namespace OrionWatermark",
+        "} // namespace PolleryWatermark",
         "",
     ]
     return "\n".join(lines)
@@ -231,10 +231,10 @@ def generate(root: Path) -> str:
 def generate_outputs(root: Path) -> list[tuple[Path, str]]:
     commit = git_commit(root)
     tree_hash = source_tree_hash(root)
-    salt = os.environ.get("ORION_BUILD_SALT", "").strip()
-    seed_text = f"orion-build-v2|{BRAND_ID}|{commit}|{tree_hash}|{salt}"
+    salt = os.environ.get("POLLERY_BUILD_SALT", "").strip()
+    seed_text = f"pollery-build-v2|{BRAND_ID}|{commit}|{tree_hash}|{salt}"
     seed = hashlib.sha256(seed_text.encode("utf-8")).digest()
-    parts_digest = hashlib.sha256(b"orion-watermark-parts|" + seed).digest()
+    parts_digest = hashlib.sha256(b"pollery-watermark-parts|" + seed).digest()
     parts = [
         int.from_bytes(parts_digest[i * 4 : i * 4 + 4], "little")
         for i in range(8)

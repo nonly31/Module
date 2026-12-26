@@ -4,7 +4,7 @@ Send a Lua script to the module's local script server (127.0.0.1:6969).
 
 Protocol (Communication.cpp):
   - connect TCP 127.0.0.1:6969
-  - send the 32-byte session token from %LOCALAPPDATA%\Orion\port.token
+  - send the 32-byte session token from %LOCALAPPDATA%\Pollery\port.token
   - send uint32 script length, network byte order (big-endian)
   - send script bytes
   - close
@@ -24,7 +24,7 @@ import socket
 import struct
 import sys
 
-TOKEN_PATH = Path(os.environ.get("LOCALAPPDATA", "")) / "Orion" / "port.token"
+TOKEN_PATH = Path(os.environ.get("LOCALAPPDATA", "")) / "Pollery" / "port.token"
 
 
 def read_token(path: Path = TOKEN_PATH) -> bytes:

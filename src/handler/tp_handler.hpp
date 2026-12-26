@@ -21,7 +21,7 @@ inline void Initialize()
         []()
         {
 #ifdef _DEBUG
-            OutputDebugStringA("[Orion] TPHandler: starting\n");
+            OutputDebugStringA("[Pollery] TPHandler: starting\n");
 #endif
             LOG_INFO("TPHandler", "Starting TPHandler...");
 

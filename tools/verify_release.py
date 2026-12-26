@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify an Orion release binary against its Module.dll.sig sidecar.
+"""Verify an Pollery release binary against its Module.dll.sig sidecar.
 
 Checks SHA-256, ECDSA P-256 signature with the embedded public key and
 optional brand_id/build_id expectations. Exit code 0 means valid.
@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 
 def embedded_pubkey_pem(root: Path) -> bytes:
-    header = root / "src" / "core" / "trust" / "orion_pubkey.hpp"
+    header = root / "src" / "core" / "trust" / "pollery_pubkey.hpp"
     text = header.read_text(encoding="utf-8", errors="replace")
     chunks = re.findall(r'"((?:[^"\\]|\\.)*)"', text)
     return "".join(chunks).replace("\\n", "\n").encode("utf-8")

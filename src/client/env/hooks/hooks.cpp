@@ -1292,7 +1292,7 @@ int index_hook(lua_State* L)
             // Fast path for normal game scripts: only filter the hidden GUI
             // root itself here. Walking the parent chain (and touching every
             // returned userdata) on every index call made the whole game drop
-            // to a few FPS once gethui() had created OrionHiddenGui. Children
+            // to a few FPS once gethui() had created PolleryHiddenGui. Children
             // are still filtered by namecall/GetChildren/GetDescendants and
             // PreloadAsync hooks, so game scripts never get a reference to the
             // hidden GUI or its descendants.

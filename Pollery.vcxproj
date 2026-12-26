@@ -14,9 +14,9 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{144f4a4d-ffe7-4400-b844-485126a6ad2e}</ProjectGuid>
-    <RootNamespace>Orion</RootNamespace>
+    <RootNamespace>Pollery</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>Orion</ProjectName>
+    <ProjectName>Pollery</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
@@ -45,7 +45,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros">
     <ModuleInfoHeader>$(MSBuildProjectDirectory)\src\core\module_info.hpp</ModuleInfoHeader>
-    <OrionVersion Condition="'$(OrionVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ModuleInfoHeader)')), '#define ORION_VERSION &quot;([^&quot;]+)&quot;').Groups[1].Value)</OrionVersion>
+    <PolleryVersion Condition="'$(PolleryVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ModuleInfoHeader)')), '#define POLLERY_VERSION &quot;([^&quot;]+)&quot;').Groups[1].Value)</PolleryVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
     <TargetName>Module</TargetName>
@@ -62,7 +62,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;YUBXMODULE_EXPORTS;_WINDOWS;_USRDLL;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;ORION_VERSION="$(OrionVersion)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;YUBXMODULE_EXPORTS;_WINDOWS;_USRDLL;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;POLLERY_VERSION="$(PolleryVersion)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -84,7 +84,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;YUBXMODULE_EXPORTS;_WINDOWS;_USRDLL;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;ORION_VERSION="$(OrionVersion)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;YUBXMODULE_EXPORTS;_WINDOWS;_USRDLL;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;POLLERY_VERSION="$(PolleryVersion)";%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <LanguageStandard>stdcpp20</LanguageStandard>
@@ -201,7 +201,7 @@
     <ClInclude Include="src\core\updater\updater.hpp" />
     <ClInclude Include="src\core\embed\embedded_scripts.hpp" />
     <ClInclude Include="src\core\trust\build_identity.hpp" />
-    <ClInclude Include="src\core\trust\orion_pubkey.hpp" />
+    <ClInclude Include="src\core\trust\pollery_pubkey.hpp" />
     <ClInclude Include="src\core\trust\pe_marker.hpp" />
     <ClInclude Include="src\core\trust\signature.hpp" />
     <ClInclude Include="src\client\env\libs\metatable\metatable.hpp" />

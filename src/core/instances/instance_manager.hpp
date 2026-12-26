@@ -8,7 +8,7 @@
 // Cross-process instance registry and centralized execution dispatcher.
 //
 // Every injected module instance registers a loopback control listener under
-// %LOCALAPPDATA%\Orion\instances. The registry is only a discovery table:
+// %LOCALAPPDATA%\Pollery\instances. The registry is only a discovery table:
 // execution still goes through the existing task_scheduler/Execution engine
 // on the target instance. No shared Lua state or global active-instance
 // variable is involved.

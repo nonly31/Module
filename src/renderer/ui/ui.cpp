@@ -1096,7 +1096,7 @@ bool winhttp_get_bytes(const std::string& url, std::string& out, size_t max_byte
     const std::string path = path_start == std::string::npos ? "/" : url.substr(path_start);
     const std::wstring whost(host.begin(), host.end());
     const std::wstring wpath(path.begin(), path.end());
-    HINTERNET session = WinHttpOpen(L"OrionExecutor/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+    HINTERNET session = WinHttpOpen(L"PolleryExecutor/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
                                     WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session)
         return false;
@@ -1221,7 +1221,7 @@ void request_localplayer_profile()
                     "if not ok or not plr then return nil end\n"
                     "return plr.UserId, plr.Name, plr.DisplayName\n";
                 lua_pushstring(L, kSrc);
-                lua_pushstring(L, "orion_localplayer_profile");
+                lua_pushstring(L, "pollery_localplayer_profile");
                 if (lua_pcall(L, 2, 1, 0) == LUA_OK && lua_isfunction(L, -1))
                 {
                     if (lua_pcall(L, 0, 3, 0) == LUA_OK && lua_isnumber(L, -3))
@@ -1349,7 +1349,7 @@ void module::core::graphics::ui::c_ui::initialize()
     blaze::load();
     apply_blaze_style();
     if (!load_editor_tabs_from_disk())
-        add_tab("Untitled tab", "print(\"Orion ready\")");
+        add_tab("Untitled tab", "print(\"Pollery ready\")");
 }
 
 // Game console (LogService output shown under the editor)
@@ -5896,7 +5896,7 @@ void tool_apply_highlight(lua_State* L, int inst_idx)
         "local inst = ...\n"
         "local ok, hl = pcall(function()\n"
         "    local h = Instance.new('Highlight')\n"
-        "    h.Name = 'OrionSelection'\n"
+        "    h.Name = 'PollerySelection'\n"
         "    h.Adornee = inst\n"
         "    h.FillColor = Color3.fromRGB(85, 150, 255)\n"
         "    h.FillTransparency = 0.72\n"
@@ -5915,7 +5915,7 @@ void tool_apply_highlight(lua_State* L, int inst_idx)
         return;
     }
     lua_pushlstring(L, kHighlightScript, strlen(kHighlightScript));
-    lua_pushstring(L, "orion_highlight");
+    lua_pushstring(L, "pollery_highlight");
     if (lua_pcall(L, 2, 1, 0) != LUA_OK || !lua_isfunction(L, -1))
     {
         lua_settop(L, top);
@@ -5950,7 +5950,7 @@ bool tool_load_script(lua_State* L, int script_id, const char* body)
         return false;
     }
     lua_pushlstring(L, source.data(), source.size());
-    lua_pushstring(L, "orion_tool");
+    lua_pushstring(L, "pollery_tool");
     if (lua_pcall(L, 2, 1, 0) != LUA_OK)
     {
         lua_settop(L, top);
@@ -6275,7 +6275,7 @@ void explorer_launch_decompile_thread(std::string bytecode, std::string script_n
             if (status == 200)
             {
                 char header[512];
-                snprintf(header, sizeof(header), "-- Decompiled by Orion in %.1fs\n-- Source: %s\n\n", elapsed,
+                snprintf(header, sizeof(header), "-- Decompiled by Pollery in %.1fs\n-- Source: %s\n\n", elapsed,
                          script_name.c_str());
                 result.source = std::string(header) + source;
             }
@@ -6901,7 +6901,7 @@ bool module::core::graphics::ui::c_ui::has_persistent_overlay()
            g_script_window_count.load(std::memory_order_relaxed) > 0;
 }
 
-// ----- External UI (OrionUI) mode ------------------------------------------
+// ----- External UI (PolleryUI) mode ------------------------------------------
 bool module::core::graphics::ui::IsExternalUIMode()
 {
     return g_external_ui_mode.load(std::memory_order_acquire);
@@ -6980,7 +6980,7 @@ void external_tool_select_path(const std::vector<std::string>& parts, const std:
             if (lua_isfunction(L, -1))
             {
                 lua_pushlstring(L, src.data(), src.size());
-                lua_pushstring(L, "orion_external_select");
+                lua_pushstring(L, "pollery_external_select");
                 if (lua_pcall(L, 2, 1, 0) == LUA_OK && lua_isfunction(L, -1))
                 {
                     if (lua_pcall(L, 0, 1, 0) == LUA_OK && lua_type(L, -1) == LUA_TUSERDATA)
@@ -7071,7 +7071,7 @@ bool module::core::graphics::ui::c_ui::floating_window_focused()
     if (!ctx || !ctx->NavWindow || !ctx->NavWindow->Name)
         return false;
     const char* name = ctx->NavWindow->Name;
-    return std::strstr(name, "###orion_property_") != nullptr || std::strstr(name, "###orion_script_") != nullptr;
+    return std::strstr(name, "###pollery_property_") != nullptr || std::strstr(name, "###pollery_script_") != nullptr;
 }
 
 void module::core::graphics::ui::c_ui::draw()
@@ -7289,7 +7289,7 @@ void module::core::graphics::ui::c_ui::draw()
         PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
         PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
 
-        if (Begin("##orion_root", nullptr,
+        if (Begin("##pollery_root", nullptr,
                   ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
                       ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDocking |
                       ImGuiWindowFlags_NoBringToFrontOnFocus))
@@ -7447,16 +7447,16 @@ void module::core::graphics::ui::c_ui::draw()
                     drag_window();
                 const float mark_sz = 30.0f * scale;
                 const float brand_cy = s_org.y + 34.0f * scale;
-                draw_solar_icon(sdl, ICON_ORION_MARK, ImVec2(s_org.x + 18.0f * scale + mark_sz * 0.5f, brand_cy),
+                draw_solar_icon(sdl, ICON_POLLERY_MARK, ImVec2(s_org.x + 18.0f * scale + mark_sz * 0.5f, brand_cy),
                                 mark_sz, kAccent);
                 {
                     ImFont* bf = blaze_brand_font();
                     const float bw_sz = 18.5f * scale;
-                    const float bw_h = bf->CalcTextSizeA(bw_sz, FLT_MAX, 0.0f, "ORION").y;
+                    const float bw_h = bf->CalcTextSizeA(bw_sz, FLT_MAX, 0.0f, "POLLERY").y;
                     blaze_text_tracked(
                         sdl, bf, bw_sz,
                         ImVec2(s_org.x + 18.0f * scale + mark_sz + 10.0f * scale, brand_cy - bw_h * 0.5f), kTextPrimary,
-                        "ORION", 2.0f * scale);
+                        "POLLERY", 2.0f * scale);
                 }
 
                 static const char* const kNavLabels[6] = {"Editor",   "Console",    "Scripts",
@@ -7747,7 +7747,7 @@ void module::core::graphics::ui::c_ui::draw()
                         SYSTEMTIME st{};
                         GetLocalTime(&st);
                         char name[64]{};
-                        snprintf(name, sizeof(name), "orion_log_%04u%02u%02u_%02u%02u%02u.log", st.wYear, st.wMonth,
+                        snprintf(name, sizeof(name), "pollery_log_%04u%02u%02u_%02u%02u%02u.log", st.wYear, st.wMonth,
                                  st.wDay, st.wHour, st.wMinute, st.wSecond);
                         launch_save_file_dialog(name, std::move(out), SaveFileKind::Log);
                     }
@@ -8029,7 +8029,7 @@ void module::core::graphics::ui::c_ui::draw()
                     }
                     SetCursorScreenPos(ImVec2(x_folder, ib_y));
                     if (blaze_icon_btn("##hdr_settings_folder", ICON_FOLDER_OPEN, scale, false,
-                                       "Open Orion data folder"))
+                                       "Open Pollery data folder"))
                     {
                         if (!Shared::workspace_folder.empty())
                         {
@@ -8250,7 +8250,7 @@ void module::core::graphics::ui::c_ui::draw()
                                             }
                                             else if (entry.kind == "system")
                                             {
-                                                tag = "ORION";
+                                                tag = "POLLERY";
                                                 tag_col = kTextMuted;
                                             }
                                             const ImVec2 msz =
@@ -8772,7 +8772,7 @@ void module::core::graphics::ui::c_ui::draw()
                                             c_graphics::capturing_toggle_key.load(std::memory_order_acquire);
                                         row_text("Toggle keybind",
                                                  listening ? "Press any key to bind (Esc to cancel)"
-                                                           : "Primary key to show/hide Orion overlay",
+                                                           : "Primary key to show/hide Pollery overlay",
                                                  ry);
                                         const std::string toggle_key_name =
                                             c_graphics::get_toggle_key_name(c_graphics::get_toggle_key());
@@ -9437,7 +9437,7 @@ void module::core::graphics::ui::c_ui::draw()
                                         ry += row_h;
                                         if (toggle_row(
                                                 "##si_progress_window", "Progress window",
-                                                "Show the floating ORION SAVE INSTANCE window with cancel button",
+                                                "Show the floating POLLERY SAVE INSTANCE window with cancel button",
                                                 &si_cfg.showProgressWindow, ry, true))
                                             si_flush_save();
                                         y = top + card_h + 8.0f * scale;
@@ -9616,7 +9616,7 @@ void module::core::graphics::ui::c_ui::draw()
                             {
                                 // EMULATOR
                                 section_label("EMULATOR");
-                                const orion::emu_api::Api* emu_api = EmuBridge::Api();
+                                const pollery::emu_api::Api* emu_api = EmuBridge::Api();
                                 if (emu_api)
                                 {
                                     static char emu_status[4096] = {};
@@ -9668,7 +9668,7 @@ void module::core::graphics::ui::c_ui::draw()
 
                                     for (uint32_t i = 0; i < emu_api->flag_count; ++i)
                                     {
-                                        const orion::emu_api::FlagInfo& flag = emu_api->flags[i];
+                                        const pollery::emu_api::FlagInfo& flag = emu_api->flags[i];
                                         if (!flag.name)
                                             continue;
                                         PushID(flag.name);
@@ -9683,7 +9683,7 @@ void module::core::graphics::ui::c_ui::draw()
 
                                         const float ty = ry + (flag_h - GetFontSize()) * 0.5f;
                                         sdl->AddText(ImVec2(x + card_pad, ty), kTextPrimary, flag.name);
-                                        if (flag.effect == orion::emu_api::Effect::NextAttach)
+                                        if (flag.effect == pollery::emu_api::Effect::NextAttach)
                                         {
                                             const float name_w = CalcTextSize(flag.name).x;
                                             sdl->AddText(
@@ -9966,18 +9966,18 @@ void module::core::graphics::ui::c_ui::draw()
                                 const float card_h = 232.0f * scale;
                                 card(card_h);
                                 const ImVec2 logo_c(x + 40.0f * scale, top + 42.0f * scale);
-                                if (c_ui::orion_mark_atlas)
+                                if (c_ui::pollery_mark_atlas)
                                 {
                                     const float mw = 40.0f * scale;
-                                    const float mh = mw * static_cast<float>(orion_mark_height) /
-                                                     static_cast<float>(orion_mark_width);
-                                    sdl->AddImage(reinterpret_cast<ImTextureID>(c_ui::orion_mark_atlas),
+                                    const float mh = mw * static_cast<float>(pollery_mark_height) /
+                                                     static_cast<float>(pollery_mark_width);
+                                    sdl->AddImage(reinterpret_cast<ImTextureID>(c_ui::pollery_mark_atlas),
                                                   ImVec2(logo_c.x - mw * 0.5f, logo_c.y - mh * 0.5f),
                                                   ImVec2(logo_c.x + mw * 0.5f, logo_c.y + mh * 0.5f));
                                 }
                                 else
                                 {
-                                    draw_solar_icon(sdl, ICON_ORION_MARK, logo_c, 38.0f * scale, kTextPrimary);
+                                    draw_solar_icon(sdl, ICON_POLLERY_MARK, logo_c, 38.0f * scale, kTextPrimary);
                                 }
                                 sdl->AddText(ImVec2(x + 64.0f * scale, top + 22.0f * scale), kTextPrimary,
                                              ModuleInfo::ExecutorName);
@@ -10000,7 +10000,7 @@ void module::core::graphics::ui::c_ui::draw()
                                     ry += 32.0f * scale;
                                 }
                                 sdl->AddText(ImVec2(x + card_pad, top + card_h - 30.0f * scale), kTextSecondary,
-                                             "Built for the Roblox client by the Orion project.");
+                                             "Built for the Roblox client by the Pollery project.");
                                 y = top + card_h + 8.0f * scale;
                             }
 
@@ -12588,7 +12588,7 @@ void module::core::graphics::ui::c_ui::draw()
             PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.031f, 0.031f, 0.031f, 0.99f));
             PushStyleColor(ImGuiCol_Border, ImVec4(0.20f, 0.20f, 0.23f, 1.0f));
             bool open = win.open;
-            const std::string window_title = "###orion_property_" + std::to_string(win.id);
+            const std::string window_title = "###pollery_property_" + std::to_string(win.id);
             const bool visible =
                 Begin(window_title.c_str(), nullptr,
                       ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking |
@@ -12934,7 +12934,7 @@ void module::core::graphics::ui::c_ui::draw()
             PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.043f, 0.043f, 0.051f, 0.99f));
             PushStyleColor(ImGuiCol_Border, ImVec4(0.20f, 0.20f, 0.23f, 1.0f));
             bool open = win.open;
-            const std::string window_title = "###orion_script_" + std::to_string(win.id);
+            const std::string window_title = "###pollery_script_" + std::to_string(win.id);
             const bool visible =
                 Begin(window_title.c_str(), nullptr,
                       ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking |

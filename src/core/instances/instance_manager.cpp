@@ -271,13 +271,13 @@ std::filesystem::path GetRegistryDirectory()
     wchar_t buffer[MAX_PATH]{};
     const DWORD len = GetEnvironmentVariableW(L"LOCALAPPDATA", buffer, MAX_PATH);
     if (len > 0 && len < MAX_PATH)
-        return std::filesystem::path(buffer) / L"Orion" / L"instances";
+        return std::filesystem::path(buffer) / L"Pollery" / L"instances";
 
     wchar_t temp[MAX_PATH]{};
     const DWORD tempLen = GetTempPathW(MAX_PATH, temp);
     if (tempLen > 0 && tempLen < MAX_PATH)
-        return std::filesystem::path(temp) / L"Orion" / L"instances";
-    return std::filesystem::path(L"Orion") / L"instances";
+        return std::filesystem::path(temp) / L"Pollery" / L"instances";
+    return std::filesystem::path(L"Pollery") / L"instances";
 }
 
 bool ReadTextFileShared(const std::filesystem::path& path, std::string& out)

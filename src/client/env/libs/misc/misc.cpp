@@ -890,7 +890,7 @@ static std::string DecompileWithHeader(const std::string& bytecode, const std::s
     source = ApplyDecompilerFormatting(source, formatting);
     const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     char header[96];
-    std::snprintf(header, sizeof(header), "-- Decompiled by Orion in %.1fs\n\n", elapsed);
+    std::snprintf(header, sizeof(header), "-- Decompiled by Pollery in %.1fs\n\n", elapsed);
     return std::string(header) + source;
 }
 
@@ -2993,7 +2993,7 @@ void register_lib(lua_State* L)
     Environment->make_global(L, ("getfpscap"), getfpscap, Miscellaneous::funcnameinc++);
     Environment->make_global(L, ("getperf"), Execution::LuaGetPerf, Miscellaneous::funcnameinc++);
     Environment->make_global(L, ("getperf_history"), Execution::LuaGetPerfHistory, Miscellaneous::funcnameinc++);
-    Environment->make_global(L, ("__orion_api_meta"), api_meta, Miscellaneous::funcnameinc++);
+    Environment->make_global(L, ("__pollery_api_meta"), api_meta, Miscellaneous::funcnameinc++);
     Environment->make_global(L, ("setfflag"), setfflag, Miscellaneous::funcnameinc++);
     Environment->make_global(L, ("getfflag"), getfflag, Miscellaneous::funcnameinc++);
     Environment->make_aliases(L, getfflagtype, Miscellaneous::funcnameinc, {("getfflagtype"), ("getfastflagtype")});

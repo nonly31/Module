@@ -1,7 +1,7 @@
 -- Post-deploy smoke suite for the encrypted embedded Lua build.
 -- Run in the executor UI or via:
 --   python tools/send_script.py -f tests/deploy_smoke.lua
--- Writes orion_deploy_smoke_result.json into the Orion workspace.
+-- Writes pollery_deploy_smoke_result.json into the Pollery workspace.
 
 local HttpService = game:GetService("HttpService")
 local env = getgenv()
@@ -47,7 +47,7 @@ check("build identity is intact and trusted", function()
     assertEqual(type(info.brand), "string", "brand")
     assertTrue(#info.build >= 8, "build id length")
     assertTrue(#info.commit >= 4, "commit length")
-    assertTrue(string.find(info.brand, "orion", 1, true) ~= nil, "brand includes orion")
+    assertTrue(string.find(info.brand, "pollery", 1, true) ~= nil, "brand includes pollery")
     assertEqual(type(info.protocol_salt), "number", "protocol_salt")
     assertTrue(info.protocol_salt >= 0 and info.protocol_salt <= 4294967295, "protocol_salt unsigned uint32")
     assertEqual(info.lua_anchor, true, "lua watermark anchor")
@@ -59,7 +59,7 @@ check("build identity is intact and trusted", function()
     assertEqual(type(version), "string", "executor version")
     assertTrue(string.find(version, info.build, 1, true) ~= nil, "executor version includes build")
 
-    local expected = rawget(env, "__orion_expected_build")
+    local expected = rawget(env, "__pollery_expected_build")
     if type(expected) == "string" and #expected > 0 then
         assertEqual(info.build, expected, "expected build id")
     end
@@ -198,7 +198,7 @@ end)
 check("DirectoryWatcher global decrypts and watches", function()
     assertEqual(type(DirectoryWatcher), "table", "DirectoryWatcher table")
     assertEqual(type(DirectoryWatcher.new), "function", "DirectoryWatcher.new")
-    local dir = "__orion_watch_smoke_4080"
+    local dir = "__pollery_watch_smoke_4080"
     pcall(delfolder, dir)
     makefolder(dir)
     writefile(dir .. "/probe.txt", "a")
@@ -254,10 +254,10 @@ local report = {
 
 for _, result in ipairs(results) do
     if not result.pass then
-        print(string.format("[orion-deploy-smoke] FAIL %s: %s", result.name, result.error))
+        print(string.format("[pollery-deploy-smoke] FAIL %s: %s", result.name, result.error))
     end
 end
 
-writefile("orion_deploy_smoke_result.json", HttpService:JSONEncode(report))
-print(string.format("[orion-deploy-smoke] %d/%d passed (%d failed) build=%s", passed, #results, failed, build))
+writefile("pollery_deploy_smoke_result.json", HttpService:JSONEncode(report))
+print(string.format("[pollery-deploy-smoke] %d/%d passed (%d failed) build=%s", passed, #results, failed, build))
 return report

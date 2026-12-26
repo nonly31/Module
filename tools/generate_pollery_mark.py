@@ -4,13 +4,13 @@ from PIL import Image
 
 # Rasterizes UI/logo-mark.png into the hi-res header the About panel draws.
 # The 24px Solar atlas cell looked blurry at header size, so the mark gets its
-# own texture. Run from anywhere: python tools/generate_orion_mark.py
+# own texture. Run from anywhere: python tools/generate_pollery_mark.py
 WIDTH, HEIGHT = 128, 80
 FIT_W, FIT_H = 120, 72
 
 here = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(here, "..", "..", "UI", "logo-mark.png")
-out = os.path.join(here, "..", "src", "renderer", "ui", "orion_mark.hpp")
+out = os.path.join(here, "..", "src", "renderer", "ui", "pollery_mark.hpp")
 
 mark = Image.open(src).convert("RGBA")
 # Threshold: near-transparent noise past the artwork offsets the visible mark.
@@ -27,14 +27,14 @@ rgba = canvas.tobytes()
 lines = [
     "#pragma once",
     "",
-    "// Orion mark (UI/logo-mark.png) at header resolution for the About panel.",
-    "// Regenerate with tools/generate_orion_mark.py. Do not edit by hand.",
+    "// Pollery mark (UI/logo-mark.png) at header resolution for the About panel.",
+    "// Regenerate with tools/generate_pollery_mark.py. Do not edit by hand.",
     "namespace module::core::graphics::ui",
     "{",
-    f"inline constexpr int orion_mark_width = {WIDTH};",
-    f"inline constexpr int orion_mark_height = {HEIGHT};",
+    f"inline constexpr int pollery_mark_width = {WIDTH};",
+    f"inline constexpr int pollery_mark_height = {HEIGHT};",
     "",
-    "inline const unsigned char orion_mark_rgba[] = {",
+    "inline const unsigned char pollery_mark_rgba[] = {",
 ]
 for i in range(0, len(rgba), 24):
     lines.append("    " + " ".join(f"0x{b:02X}," for b in rgba[i:i + 24]))

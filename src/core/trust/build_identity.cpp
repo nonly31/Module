@@ -25,20 +25,20 @@ uint32_t ComputePartsChecksum()
     for (int i = 0; i < 8; ++i)
     {
         checksum =
-            ((checksum ^ OrionWatermark::Parts[i]) * 16777619u + static_cast<uint32_t>(i) * 0x45D9F3Bu) & 0xFFFFFFFFu;
+            ((checksum ^ PolleryWatermark::Parts[i]) * 16777619u + static_cast<uint32_t>(i) * 0x45D9F3Bu) & 0xFFFFFFFFu;
     }
     return checksum;
 }
 
 bool VerifyInvariant()
 {
-    if (OrionWatermark::BrandTag != 0x4F52494Fu)
+    if (PolleryWatermark::BrandTag != 0x504F4C4Cu)
         return false;
-    if (OrionWatermark::BuildId[0] == '\0')
+    if (PolleryWatermark::BuildId[0] == '\0')
         return false;
-    if (OrionWatermark::Commit[0] == '\0')
+    if (PolleryWatermark::Commit[0] == '\0')
         return false;
-    if (ComputePartsChecksum() != OrionWatermark::PartsChecksum)
+    if (ComputePartsChecksum() != PolleryWatermark::PartsChecksum)
         return false;
     for (int i = 0; i < 6; ++i)
     {
@@ -47,8 +47,8 @@ bool VerifyInvariant()
     }
     // The build ID must be a prefix of the watermark seed relationship encoded
     // by the generator; mismatched edits break the slice chain.
-    const uint64_t fold = (static_cast<uint64_t>(OrionWatermark::Parts[0]) << 32) ^
-                          (static_cast<uint64_t>(OrionWatermark::Parts[7]) ^ OrionWatermark::PartsChecksum);
+    const uint64_t fold = (static_cast<uint64_t>(PolleryWatermark::Parts[0]) << 32) ^
+                          (static_cast<uint64_t>(PolleryWatermark::Parts[7]) ^ PolleryWatermark::PartsChecksum);
     return fold != 0;
 }
 } // namespace
@@ -73,9 +73,9 @@ void Initialize()
 {
     std::lock_guard<std::mutex> lock(g_Mutex);
     g_Initialized.store(true, std::memory_order_release);
-    g_BuildId = OrionWatermark::BuildId;
-    g_Commit = OrionWatermark::Commit;
-    g_BrandId = OrionWatermark::BrandId;
+    g_BuildId = PolleryWatermark::BuildId;
+    g_Commit = PolleryWatermark::Commit;
+    g_BrandId = PolleryWatermark::BrandId;
     const bool intact = VerifyInvariant();
     g_Intact.store(intact, std::memory_order_release);
     // No release signature has been attached yet: valid local/CI builds are
@@ -157,7 +157,7 @@ std::string VersionWithBuild()
 
 uint32_t ProtocolSalt()
 {
-    return (OrionWatermark::Parts[4] ^ (OrionWatermark::Parts[5] << 1) ^ OrionWatermark::BrandTag) & 0xFFFFFFFFu;
+    return (PolleryWatermark::Parts[4] ^ (PolleryWatermark::Parts[5] << 1) ^ PolleryWatermark::BrandTag) & 0xFFFFFFFFu;
 }
 
 std::string Details()

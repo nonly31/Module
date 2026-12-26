@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Deterministic local/CI smoke checks for Orion.
+"""Deterministic local/CI smoke checks for Pollery.
 
 Default mode runs without Roblox or network access:
-  - version/toolset consistency across module_info.hpp, Orion.vcxproj, README, release.yml
+  - version/toolset consistency across module_info.hpp, Pollery.vcxproj, README, release.yml
   - supported client version/tag consistency with offsets/client.hpp and README
-  - every src/**/*.cpp is registered in Orion.vcxproj
+  - every src/**/*.cpp is registered in Pollery.vcxproj
   - MCP tool table schemas are valid JSON and uniquely named
   - local smoke suite exists and contains no network calls
   - send_script.py wire protocol roundtrip against a local mock listener
 
 Optional --live mode sends tests/local_smoke.lua through the module's legacy
 port 6969 listener to a running Roblox instance and reads the JSON result from
-the Orion workspace.
+the Pollery workspace.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VCXPROJ = ROOT / "Orion.vcxproj"
+VCXPROJ = ROOT / "Pollery.vcxproj"
 RELEASE_YML = ROOT / ".github" / "workflows" / "release.yml"
 README = ROOT / "README.md"
 MODULE_INFO = SRC / "core" / "module_info.hpp"
@@ -62,7 +62,7 @@ def read_text(path: Path) -> str:
 def parse_module_info() -> dict[str, str]:
     text = read_text(MODULE_INFO)
     patterns = {
-        "version": r'#define\s+ORION_VERSION\s+"([^"]+)"',
+        "version": r'#define\s+POLLERY_VERSION\s+"([^"]+)"',
         "client_version": r'SupportedClientVersion\s*=\s*"([^"]+)"',
         "client_tag": r'SupportedClientTag\s*=\s*"([^"]+)"',
     }
@@ -76,7 +76,7 @@ def parse_module_info() -> dict[str, str]:
 
 def static_checks() -> None:
     info = parse_module_info()
-    check("module_info.hpp exposes ORION_VERSION", "version" in info, "missing #define ORION_VERSION")
+    check("module_info.hpp exposes POLLERY_VERSION", "version" in info, "missing #define POLLERY_VERSION")
     check("module_info.hpp exposes SupportedClientVersion", "client_version" in info)
     check("module_info.hpp exposes SupportedClientTag", "client_tag" in info)
 
@@ -109,28 +109,28 @@ def static_checks() -> None:
         "README should list both supported toolsets",
     )
 
-    literal_version = re.search(r"<OrionVersion[^>]*>\s*\d+\.\d+", vcxproj)
+    literal_version = re.search(r"<PolleryVersion[^>]*>\s*\d+\.\d+", vcxproj)
     check(
-        "project derives OrionVersion from module_info.hpp",
+        "project derives PolleryVersion from module_info.hpp",
         "module_info.hpp" in vcxproj
-        and "ORION_VERSION" in vcxproj
+        and "POLLERY_VERSION" in vcxproj
         and literal_version is None,
-        "Orion.vcxproj still contains a hardcoded OrionVersion default",
+        "Pollery.vcxproj still contains a hardcoded PolleryVersion default",
     )
     if "version" in info:
         version_step = release.split("Resolve dynamic version", 1)[-1].split("Setup Python", 1)[0]
         check(
             "release workflow resolves default version from module_info.hpp",
             "module_info.hpp" in version_step
-            and "ORION_VERSION" in version_step
-            and 'Get-Content "Orion.vcxproj"' not in version_step
-            and "Get-Content 'Orion.vcxproj'" not in version_step,
-            "release.yml version resolution must read module_info.hpp, not Orion.vcxproj",
+            and "POLLERY_VERSION" in version_step
+            and 'Get-Content "Pollery.vcxproj"' not in version_step
+            and "Get-Content 'Pollery.vcxproj'" not in version_step,
+            "release.yml version resolution must read module_info.hpp, not Pollery.vcxproj",
         )
         check(
             "release workflow passes resolved version to MSBuild",
-            '/p:OrionVersion="$ver"' in release,
-            "release.yml should pass /p:OrionVersion=\"$ver\"",
+            '/p:PolleryVersion="$ver"' in release,
+            "release.yml should pass /p:PolleryVersion=\"$ver\"",
         )
     check(
         "release workflow runs deterministic smoke checks",
@@ -162,7 +162,7 @@ def static_checks() -> None:
     all_cpp = sorted(p.relative_to(ROOT).as_posix() for p in SRC.rglob("*.cpp"))
     missing_cpp = [p for p in all_cpp if p.lower() not in registered_cpp]
     check(
-        "all src/**/*.cpp files are registered in Orion.vcxproj",
+        "all src/**/*.cpp files are registered in Pollery.vcxproj",
         not missing_cpp,
         ", ".join(missing_cpp[:12]),
     )
@@ -251,7 +251,7 @@ def static_checks() -> None:
     )
     check(
         "Output viewer exports .log files",
-        "##log_export" in ui_text and "orion_log_" in ui_text and "Log Files (*.log)" in ui_text,
+        "##log_export" in ui_text and "pollery_log_" in ui_text and "Log Files (*.log)" in ui_text,
         "ui.cpp should export filtered output to a .log file",
     )
 
@@ -277,8 +277,8 @@ def static_checks() -> None:
         "API manifest includes signatures and descriptions",
         "function_details" in manifest_text
         and "table_details" in manifest_text
-        and "__orion_api_meta" in manifest_text
-        and "__orion_api_meta" in misc_text
+        and "__pollery_api_meta" in manifest_text
+        and "__pollery_api_meta" in misc_text
         and "signature" in misc_text
         and "description" in misc_text,
         "manifest body should merge signature/description metadata",
@@ -305,11 +305,11 @@ def static_checks() -> None:
     entry_text = read_text(SRC / "entry.cpp")
     check(
         "build watermark generator and identity layer are wired",
-        "OrionWatermark" in generator_text
+        "PolleryWatermark" in generator_text
         and "PartsChecksum" in generator_text
-        and "ORION_BUILD_SALT" in generator_text
+        and "POLLERY_BUILD_SALT" in generator_text
         and "build_watermark.generated.hpp" in read_text(ROOT / ".gitignore")
-        and "GenerateBuildWatermark" in read_text(ROOT / "Orion.vcxproj")
+        and "GenerateBuildWatermark" in read_text(ROOT / "Pollery.vcxproj")
         and "BuildIdentity::Initialize" in entry_text
         and "build watermark invariant failed" in entry_text
         and "VersionWithBuild" in identity_text
@@ -329,14 +329,14 @@ def static_checks() -> None:
         "identifyexecutor/getexecutorversion/getbuildinfo, health and MCP metadata should carry build identity",
     )
     signature_text = read_text(SRC / "core" / "trust" / "signature.cpp")
-    pubkey_text = read_text(SRC / "core" / "trust" / "orion_pubkey.hpp")
+    pubkey_text = read_text(SRC / "core" / "trust" / "pollery_pubkey.hpp")
     sign_tool_text = read_text(ROOT / "tools" / "sign_release.py")
     updater_text = read_text(SRC / "core" / "updater" / "updater.cpp")
     workflow_text = read_text(ROOT / ".github" / "workflows" / "release.yml")
     check(
         "watermark anchors are scattered across consumers",
         "GroupChecksum" in generator_text
-        and "OrionWatermark::GroupChecksum" in read_text(SRC / "core" / "trust" / "build_identity.hpp")
+        and "PolleryWatermark::GroupChecksum" in read_text(SRC / "core" / "trust" / "build_identity.hpp")
         and "Anchors::Entry" in entry_text
         and "Anchors::Protocol" in manifest_text
         and "Anchors::Lua" in misc_text
@@ -362,13 +362,13 @@ def static_checks() -> None:
     ]
     check(
         "embedded Lua scripts are build-time encrypted with watermark key",
-        "OrionLuaBlobs" in generator_text
+        "PolleryLuaBlobs" in generator_text
         and "encrypt_blob" in generator_text
         and "lua_blobs.generated.hpp" in generator_text
         and "lua_blobs.generated.hpp" in read_text(ROOT / ".gitignore")
         and "DecodeBlob" in embed_scripts_text
         and "BuildIdentity::IsIntact" in embed_scripts_text
-        and "OrionLuaBlobs::Blobs" in embed_scripts_text
+        and "PolleryLuaBlobs::Blobs" in embed_scripts_text
         and "EmbeddedScripts::Get" in manifest_text
         and "EmbeddedScripts::Get" in execution_text
         and "EmbeddedScripts::Get" in misc_text
@@ -385,17 +385,17 @@ def static_checks() -> None:
     verify_tool_text = read_text(ROOT / "tools" / "verify_release.py")
     check(
         "PE watermark section and public verifier are present",
-        'section(".orion"' in pe_marker_text
+        'section(".pollery"' in pe_marker_text
         and "PeMarker::Touch" in entry_text
-        and "ORION_BUILD_ID_STR" in generator_text
-        and "kOrionSectionMarker" in pe_marker_text
-        and "orion_pubkey.hpp" in verify_tool_text
+        and "POLLERY_BUILD_ID_STR" in generator_text
+        and "kPollerySectionMarker" in pe_marker_text
+        and "pollery_pubkey.hpp" in verify_tool_text
         and "--expect-build" in verify_tool_text
         and "--expect-brand" in verify_tool_text
-        and "orion-signature-v1" in sign_tool_text
+        and "pollery-signature-v1" in sign_tool_text
         and "attest-build-provenance" in workflow_text
         and "id-token: write" in workflow_text,
-        "binary should carry .orion marker section and attestation step",
+        "binary should carry .pollery marker section and attestation step",
     )
     check(
         "release signature verification is wired into module and updater",
@@ -408,7 +408,7 @@ def static_checks() -> None:
         and "Signature::VerifyFileWithSidecar" in updater_text
         and "Signature::SidecarAssetName" in updater_text
         and "missing_signature" in updater_text
-        and "ORION_SIGNING_KEY" in workflow_text
+        and "POLLERY_SIGNING_KEY" in workflow_text
         and "tools/sign_release.py" in workflow_text
         and "Module.dll.sig" in workflow_text
         and "mbedcrypto.lib" in read_text(ROOT / "third_party" / "third_party.props"),
@@ -470,13 +470,13 @@ def protocol_roundtrip() -> None:
     if not send_script_path.is_file():
         record(False, "send_script.py present", str(send_script_path))
         return
-    spec = importlib.util.spec_from_file_location("orion_send_script", send_script_path)
+    spec = importlib.util.spec_from_file_location("pollery_send_script", send_script_path)
     module = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
     spec.loader.exec_module(module)
 
     token = bytes(range(32))
-    payload = b"print('orion-smoke')"
+    payload = b"print('pollery-smoke')"
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind(("127.0.0.1", 0))
@@ -518,12 +518,12 @@ def protocol_roundtrip() -> None:
 
 def find_workspace_candidates() -> list[Path]:
     candidates: list[Path] = []
-    override = os.environ.get("ORION_WORKSPACE", "").strip()
+    override = os.environ.get("POLLERY_WORKSPACE", "").strip()
     if override:
         candidates.append(Path(override).expanduser())
     local = os.environ.get("LOCALAPPDATA", "")
     if local:
-        candidates.append(Path(local) / "Roblox" / "Versions" / "Orion" / "Workspace")
+        candidates.append(Path(local) / "Roblox" / "Versions" / "Pollery" / "Workspace")
     try:
         completed = subprocess.run(
             [
@@ -539,9 +539,9 @@ def find_workspace_candidates() -> list[Path]:
         )
         exe = completed.stdout.strip()
         if exe:
-            # entry.cpp: module dir is the Roblox dir; Orion root is its parent / Orion.
+            # entry.cpp: module dir is the Roblox dir; Pollery root is its parent / Pollery.
             roblox_dir = Path(exe).parent
-            candidates.append(roblox_dir.parent / "Orion" / "Workspace")
+            candidates.append(roblox_dir.parent / "Pollery" / "Workspace")
     except (OSError, subprocess.SubprocessError):
         pass
     unique: list[Path] = []
@@ -556,14 +556,14 @@ def live_smoke(timeout: float) -> int:
         print(f"local smoke script missing: {LOCAL_SMOKE}", file=sys.stderr)
         return 1
     send_script_path = ROOT / "tools" / "send_script.py"
-    spec = importlib.util.spec_from_file_location("orion_send_script", send_script_path)
+    spec = importlib.util.spec_from_file_location("pollery_send_script", send_script_path)
     module = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
     spec.loader.exec_module(module)
 
     workspaces = find_workspace_candidates()
     for workspace in workspaces:
-        result_path = workspace / "orion_smoke_result.json"
+        result_path = workspace / "pollery_smoke_result.json"
         try:
             result_path.unlink()
         except OSError:
@@ -580,7 +580,7 @@ def live_smoke(timeout: float) -> int:
     result_path: Path | None = None
     while time.time() < deadline:
         for workspace in workspaces:
-            candidate = workspace / "orion_smoke_result.json"
+            candidate = workspace / "pollery_smoke_result.json"
             if candidate.is_file():
                 result_path = candidate
                 break
@@ -590,7 +590,7 @@ def live_smoke(timeout: float) -> int:
 
     if not result_path:
         checked = ", ".join(str(w) for w in workspaces) or "(no workspace candidates)"
-        print(f"timed out waiting for orion_smoke_result.json; checked: {checked}", file=sys.stderr)
+        print(f"timed out waiting for pollery_smoke_result.json; checked: {checked}", file=sys.stderr)
         return 1
 
     report = json.loads(read_text(result_path))
@@ -599,7 +599,7 @@ def live_smoke(timeout: float) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Orion deterministic smoke checks")
+    parser = argparse.ArgumentParser(description="Pollery deterministic smoke checks")
     parser.add_argument("--live", action="store_true", help="send tests/local_smoke.lua to a running instance")
     parser.add_argument("--timeout", type=float, default=30.0, help="live result timeout in seconds")
     args = parser.parse_args()

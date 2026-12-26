@@ -24,7 +24,7 @@ struct ProtoProxyData
     int keepRef = LUA_NOREF; // registry ref keeping whatever owns `proto` alive
 };
 
-static constexpr const char* kProtoProxyMtName = "Orion.ProtoProxy";
+static constexpr const char* kProtoProxyMtName = "Pollery.ProtoProxy";
 static constexpr const char* kProtoProxyType = "ProtoProxy";
 
 static int32_t proto_instruction_hash(const Proto* p)

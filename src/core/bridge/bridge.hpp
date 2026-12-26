@@ -1,9 +1,9 @@
 #pragma once
 
-// Loopback JSON bridge used by the external OrionUI (OrionSuite).
+// Loopback JSON bridge used by the external PolleryUI (PollerySuite).
 //
 // The module listens on a free port in 6970..6984 (127.0.0.1 only) with a
-// random per-process bearer token and writes %LOCALAPPDATA%\Orion\bridge-<pid>.json
+// random per-process bearer token and writes %LOCALAPPDATA%\Pollery\bridge-<pid>.json
 // so the external UI can discover and authenticate against it.
 namespace Bridge
 {

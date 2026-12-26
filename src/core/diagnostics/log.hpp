@@ -11,7 +11,7 @@
 
 // Logging calls are compiled into every build. The module log buffer (internal
 // UI Console tab / bridge logs.list) records Info+ entries; writing Logs.log on
-// disk is gated at runtime by FeatureGates::Logs() (%APPDATA%\Orion\logs.on).
+// disk is gated at runtime by FeatureGates::Logs() (%APPDATA%\Pollery\logs.on).
 #ifndef LOG_ENABLED
 #define LOG_ENABLED 1
 #endif

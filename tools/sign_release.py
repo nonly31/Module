@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Sign the release Module.dll with the Orion ECDSA P-256 release key.
+"""Sign the release Module.dll with the Pollery ECDSA P-256 release key.
 
-The private key is read from --key-file or the ORION_SIGNING_KEY environment
+The private key is read from --key-file or the POLLERY_SIGNING_KEY environment
 variable (PEM text). The matching public key is embedded in
-src/core/trust/orion_pubkey.hpp; never commit the private key.
+src/core/trust/pollery_pubkey.hpp; never commit the private key.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def read_text(path: Path) -> str:
 
 
 def parse_version(root: Path) -> str:
-    match = re.search(r'#define\s+ORION_VERSION\s+"([^"]+)"', read_text(root / "src" / "core" / "module_info.hpp"))
+    match = re.search(r'#define\s+POLLERY_VERSION\s+"([^"]+)"', read_text(root / "src" / "core" / "module_info.hpp"))
     return match.group(1) if match else "0.0.0"
 
 
@@ -52,7 +52,7 @@ def main() -> int:
     root = Path(args.root).resolve()
     dll = Path(args.dll).resolve() if args.dll else root / "build" / "bin" / "x64" / "Release" / "Module.dll"
     out = Path(args.out).resolve() if args.out else dll.with_suffix(dll.suffix + ".sig")
-    require = os.environ.get("ORION_REQUIRE_SIGNING", "").strip().lower() == "true"
+    require = os.environ.get("POLLERY_REQUIRE_SIGNING", "").strip().lower() == "true"
 
     if not dll.is_file():
         print(f"missing module binary: {dll}", file=sys.stderr)
@@ -62,13 +62,13 @@ def main() -> int:
     if args.key_file:
         pem = Path(args.key_file).read_bytes()
     else:
-        env = os.environ.get("ORION_SIGNING_KEY", "").strip()
+        env = os.environ.get("POLLERY_SIGNING_KEY", "").strip()
         if env:
             pem = env.encode("utf-8")
 
     if not pem:
         if require:
-            print("ORION_SIGNING_KEY is required to sign a release", file=sys.stderr)
+            print("POLLERY_SIGNING_KEY is required to sign a release", file=sys.stderr)
             return 1
         print("signing key not configured; skipping signature")
         return 0
@@ -83,7 +83,7 @@ def main() -> int:
     signature = key.sign(data, ec.ECDSA(hashes.SHA256()))
     build_id, commit, brand_id = parse_watermark(root)
     doc = {
-        "schema": "orion-signature-v1",
+        "schema": "pollery-signature-v1",
         "algorithm": "ecdsa-p256-sha256",
         "version": parse_version(root),
         "build_id": build_id,

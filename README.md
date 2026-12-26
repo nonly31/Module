@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/logo-mark.png" width="160" alt="Orion logo">
+  <img src="assets/logo-mark.png" width="160" alt="Pollery logo">
 </p>
 
-<h1 align="center">Orion Module</h1>
+<h1 align="center">Pollery Module</h1>
 
 <p align="center">
-  Native Luau execution environment, scripting API, overlay UI and diagnostics server for the Orion executor.
+  Native Luau execution environment, scripting API, overlay UI and diagnostics server for the Pollery executor.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 > **Module version:** `1.6.8`
 > **Target client:** `0.751.0.7511605` (`version-52ce6b53b208434f supported`)
-> **Repository:** [Orion-Executor/Module](https://github.com/Orion-Executor/Module)
+> **Repository:** [nonly31/Module](https://github.com/nonly31/Module)
 
 ---
 
@@ -25,8 +25,8 @@
 
 | Repository | Role |
 | --- | --- |
-| [Orion-Executor/Module](https://github.com/Orion-Executor/Module) | This repository: the native `Module.dll` runtime, API, overlay and diagnostics. |
-| [Orion-Executor/Emulator](https://github.com/Orion-Executor/Emulator) | The `RobloxPlayerBeta.dll` emulator: PE restore, client startup, stealth hooks and `Module.dll` loading. |
+| [nonly31/Module](https://github.com/nonly31/Module) | This repository: the native `Module.dll` runtime, API, overlay and diagnostics. |
+| [nonly31/Emulator](https://github.com/nonly31/Emulator) | The `RobloxPlayerBeta.dll` emulator: PE restore, client startup, stealth hooks and `Module.dll` loading. |
 
 ---
 
@@ -57,7 +57,7 @@
 
 ## Overview
 
-**Orion Module** is the native `Module.dll` payload loaded into the Roblox Windows client by the Orion emulator. It hooks the client task scheduler and script VM, initializes a sandboxed executor environment, registers the Lua libraries, and runs scripts sent from the Orion desktop application.
+**Pollery Module** is the native `Module.dll` payload loaded into the Roblox Windows client by the Pollery emulator. It hooks the client task scheduler and script VM, initializes a sandboxed executor environment, registers the Lua libraries, and runs scripts sent from the Pollery desktop application.
 
 The module is responsible for the full scripting runtime:
 
@@ -70,7 +70,7 @@ The module is responsible for the full scripting runtime:
 - Serving the desktop application over a token-authenticated loopback TCP bridge.
 - Verifying build identity and release signatures.
 
-The module is designed to be paired with the [Orion Emulator (`RobloxPlayerBeta.dll`)](https://github.com/Orion-Executor/Emulator) and the Orion desktop application. The source tree also includes `tools/` for deterministic smoke checks, script delivery, release signing and build identity generation.
+The module is designed to be paired with the [Pollery Emulator (`RobloxPlayerBeta.dll`)](https://github.com/nonly31/Emulator) and the Pollery desktop application. The source tree also includes `tools/` for deterministic smoke checks, script delivery, release signing and build identity generation.
 
 ---
 
@@ -85,7 +85,7 @@ The module is designed to be paired with the [Orion Emulator (`RobloxPlayerBeta.
 - Supports yielding and resume-safe execution.
 - Compiles scripts to Luau bytecode through the client-compatible compiler path.
 - Provides `getperf()` / `getperf_history()` timing data, including compile time, bytecode size, execution time, yield count, memory usage and cache hits.
-- Supports auto-execution scripts, teleport queues and script dispatch from the Orion app.
+- Supports auto-execution scripts, teleport queues and script dispatch from the Pollery app.
 - Supports Actor VM execution through `run_on_actor`, `run_on_thread`, actor communication channels and `LuaStateProxy`.
 - Includes `loadstring`, environment/proxy helpers, closure cloning, hooking and bytecode inspection.
 
@@ -122,7 +122,7 @@ Examples of supported compatibility behavior:
 
 The module includes an ImGui-based overlay rendered over the Roblox window:
 
-- Main Orion panel with Editor, Output, Scripts, Settings and Instances tabs.
+- Main Pollery panel with Editor, Output, Scripts, Settings and Instances tabs.
 - Chunked Explorer refresh: scans in small time slices with a node cap, keeps the previous snapshot visible while rebuilding and refreshes automatically every 15 seconds.
 - Properties view with reflection metadata and editable property controls.
 - Output viewer with level/source filters, search, copy and `.log` export.
@@ -138,9 +138,9 @@ The module includes an ImGui-based overlay rendered over the Roblox window:
 
 Optional local Model Context Protocol server for AI tooling:
 
-- Off by default; enabled with `%APPDATA%\Orion\mcp.on` or the Settings UI.
+- Off by default; enabled with `%APPDATA%\Pollery\mcp.on` or the Settings UI.
 - Streamable HTTP on `127.0.0.1:38210/mcp` through `38229/mcp`, loopback only.
-- Bearer token authentication using `%LOCALAPPDATA%\Orion\mcp.token`.
+- Bearer token authentication using `%LOCALAPPDATA%\Pollery\mcp.token`.
 - Token and instance metadata are written with current-user-only ACLs.
 - Rate limited to 120 requests/second.
 - 256-entry audit ring exposed through `get_mcp_audit`.
@@ -177,7 +177,7 @@ Optional local Model Context Protocol server for AI tooling:
 ### Trust and Release Identity
 
 - Build watermark generation at build time (`tools/gen_build_watermark.py`).
-- `.orion` PE watermark section and build identity validation.
+- `.pollery` PE watermark section and build identity validation.
 - Embedded Lua blobs encrypted with build-specific watermark key material.
 - Release signature verification using ECDSA P-256 / SHA-256 and sidecar `.sig` files.
 - Release tooling:
@@ -194,10 +194,10 @@ Optional local Model Context Protocol server for AI tooling:
 
 ## Runtime Architecture
 
-Orion Module is loaded as `Module.dll` next to the Roblox client binaries. The emulator loads the module after restoring the original client PE and starting the client process.
+Pollery Module is loaded as `Module.dll` next to the Roblox client binaries. The emulator loads the module after restoring the original client PE and starting the client process.
 
 ```text
-Orion desktop app / script sender
+Pollery desktop app / script sender
         │
         │  TCP 127.0.0.1:6969 (token + framed script)
         ▼
@@ -212,21 +212,21 @@ Module.dll ───────────────────────
   ├─ Diagnostics, health and crash handler             │
   └─ Trust identity / signature verification           │
         ▲                                              │
-        │  LoadLibrary + orion_emu_attach             │
+        │  LoadLibrary + pollery_emu_attach             │
         │                                              │
-RobloxPlayerBeta.dll (Orion Emulator) ─────────────────┘
+RobloxPlayerBeta.dll (Pollery Emulator) ─────────────────┘
 ```
 
 Key startup stages:
 
 1. Client starts and loads `Module.dll` through the emulator.
 2. `DllMain` stores the module handle and applies the Luau patch.
-3. `orion_emu_attach` binds the emulator API and starts the module thread.
+3. `pollery_emu_attach` binds the emulator API and starts the module thread.
 4. Logging, build identity, PE marker and health monitoring initialize.
 5. Communication, instance control and optional MCP listeners start.
 6. The task scheduler finds the `ScriptContext` / VM and installs hooks.
 7. The environment is initialized and embedded bootstrap scripts are decrypted and executed.
-8. Scripts are accepted from the Orion app or queued teleport/auto-exec sources.
+8. Scripts are accepted from the Pollery app or queued teleport/auto-exec sources.
 
 ---
 
@@ -324,10 +324,10 @@ The internal UI is rendered inside the Roblox window by the module renderer.
 
 The MCP server is optional and off by default.
 
-- Enable it from **Settings → General → MCP server** or create `%APPDATA%\Orion\mcp.on`.
+- Enable it from **Settings → General → MCP server** or create `%APPDATA%\Pollery\mcp.on`.
 - Listen address: `127.0.0.1:38210` through `127.0.0.1:38229` (next free port).
 - Transport: Streamable HTTP (`/mcp`).
-- Authentication: bearer token from `%LOCALAPPDATA%\Orion\mcp.token`.
+- Authentication: bearer token from `%LOCALAPPDATA%\Pollery\mcp.token`.
 - Token, information and instance registry files are written with current-user-only permissions.
 - Requests are rate limited to 120/second.
 - Recent requests are recorded in a 256-entry audit ring and mirrored to the Output log.
@@ -359,9 +359,9 @@ The settings card includes a **Copy command** action that creates a ready-to-use
 
 ### Crash Handling
 
-Crash logs under `%LOCALAPPDATA%\Orion\Crashlogs` include:
+Crash logs under `%LOCALAPPDATA%\Pollery\Crashlogs` include:
 
-- Orion module version and supported target client version.
+- Pollery module version and supported target client version.
 - Active offset RVAs.
 - Loaded module map.
 - Registers and exception details.
@@ -377,7 +377,7 @@ Crash logs under `%LOCALAPPDATA%\Orion\Crashlogs` include:
 
 ## Configuration and Feature Gates
 
-Marker files live in `%APPDATA%\Orion`. Library gates are read when an environment is created, so changing them takes effect on the next inject or teleport. Runtime gates poll their marker at most every 500 ms.
+Marker files live in `%APPDATA%\Pollery`. Library gates are read when an environment is created, so changing them takes effect on the next inject or teleport. Runtime gates poll their marker at most every 500 ms.
 
 | Gate | Marker | Default | Effect |
 | --- | --- | --- | --- |
@@ -397,10 +397,10 @@ Marker files live in `%APPDATA%\Orion`. Library gates are read when an environme
 
 ## Communication Protocol
 
-The Orion desktop application talks to the module through a loopback TCP server.
+The Pollery desktop application talks to the module through a loopback TCP server.
 
 - Address: `127.0.0.1:6969`
-- Token file: `%LOCALAPPDATA%\Orion\port.token`
+- Token file: `%LOCALAPPDATA%\Pollery\port.token`
 - Token format: 32 ASCII hexadecimal bytes, regenerated on each injection.
 - Frame format:
 
@@ -436,7 +436,7 @@ close
 
 | Environment | Toolset | Notes |
 | --- | --- | --- |
-| Default (`Orion.vcxproj`) | `v143` | Visual Studio 2022 and Visual Studio 2026 Build Tools with `v143` installed; used by CI |
+| Default (`Pollery.vcxproj`) | `v143` | Visual Studio 2022 and Visual Studio 2026 Build Tools with `v143` installed; used by CI |
 | Optional | `v145` | Visual Studio 2026 Build Tools; pass `/p:PlatformToolset=v145` |
 
 ---
@@ -445,27 +445,27 @@ close
 
 ### Visual Studio
 
-1. Open `Orion.sln`.
+1. Open `Pollery.sln`.
 2. Select configuration **Release** and platform **x64**.
 3. Build the solution (`Ctrl+Shift+B`).
 
 ### MSBuild CLI
 
 ```powershell
-msbuild Orion.sln /p:Configuration=Release /p:Platform=x64 /m /v:minimal
+msbuild Pollery.sln /p:Configuration=Release /p:Platform=x64 /m /v:minimal
 ```
 
 Override the toolset or version when needed:
 
 ```powershell
 # Visual Studio 2026 toolset
-msbuild Orion.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145 /m /v:minimal
+msbuild Pollery.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v145 /m /v:minimal
 
 # Custom version (default comes from src/core/module_info.hpp)
-msbuild Orion.sln /p:Configuration=Release /p:Platform=x64 /p:OrionVersion=1.6.8 /m /v:minimal
+msbuild Pollery.sln /p:Configuration=Release /p:Platform=x64 /p:PolleryVersion=1.6.8 /m /v:minimal
 ```
 
-`ORION_VERSION` in `src/core/module_info.hpp` is the single source of truth for the module version. `Orion.vcxproj` and `.github/workflows/release.yml` read it from there.
+`POLLERY_VERSION` in `src/core/module_info.hpp` is the single source of truth for the module version. `Pollery.vcxproj` and `.github/workflows/release.yml` read it from there.
 
 ### Build Outputs
 
@@ -505,9 +505,9 @@ python tools/ci_smoke.py
 
 The deterministic suite validates:
 
-- `ORION_VERSION`, supported client version and tag consistency with `offsets/client.hpp`.
+- `POLLERY_VERSION`, supported client version and tag consistency with `offsets/client.hpp`.
 - Toolset and README build documentation consistency.
-- Every `src/**/*.cpp` file is registered in `Orion.vcxproj`.
+- Every `src/**/*.cpp` file is registered in `Pollery.vcxproj`.
 - MCP tool schemas are valid JSON, uniquely named and include required tools.
 - Crash handler version/offset/module diagnostics.
 - Structured lifecycle events.
@@ -515,7 +515,7 @@ The deterministic suite validates:
 - API manifest signatures and library metadata.
 - Build watermark wiring across identity, signature, updater and execution.
 - Embedded Lua script encryption and watermark validation.
-- PE `.orion` section and release verifier checks.
+- PE `.pollery` section and release verifier checks.
 - Release signature verification wiring.
 - `saveinstance` format and checkpoint resume support.
 - `getperf` cleanup behavior.
@@ -524,13 +524,13 @@ The deterministic suite validates:
 
 ### Live Local Smoke Test
 
-With an injected Orion client running:
+With an injected Pollery client running:
 
 ```powershell
 python tools/ci_smoke.py --live
 ```
 
-Live mode sends `tests/local_smoke.lua` through the local `127.0.0.1:6969` listener, writes `orion_smoke_result.json` into the Orion workspace, and prints the JSON report.
+Live mode sends `tests/local_smoke.lua` through the local `127.0.0.1:6969` listener, writes `pollery_smoke_result.json` into the Pollery workspace, and prints the JSON report.
 
 ### Additional Test Scripts
 
@@ -543,7 +543,7 @@ Live mode sends `tests/local_smoke.lua` through the local `127.0.0.1:6969` liste
 - `tools/auto_sunc.py` / `tools/auto_debunc.py` — suite runners.
 - `tools/send_script.py` — send a script to a running client.
 
-For live client tests, run one Roblox client at a time and do not rebuild while a client is running. Release builds only write `Logs.log` while `%APPDATA%\Orion\logs.on` exists.
+For live client tests, run one Roblox client at a time and do not rebuild while a client is running. Release builds only write `Logs.log` while `%APPDATA%\Pollery\logs.on` exists.
 
 ---
 
@@ -559,7 +559,7 @@ The GitHub workflow `.github/workflows/release.yml` runs on pushes to `master`, 
 - Publishes a release when `src/core/module_info.hpp` changes, a version tag is pushed, or the workflow is manually dispatched.
 - `.github/workflows/format.yml` runs `clang-format` checks.
 
-Version bumps are intentionally explicit: update `ORION_VERSION` in `src/core/module_info.hpp` as part of the change.
+Version bumps are intentionally explicit: update `POLLERY_VERSION` in `src/core/module_info.hpp` as part of the change.
 
 ---
 
@@ -567,13 +567,13 @@ Version bumps are intentionally explicit: update `ORION_VERSION` in `src/core/mo
 
 | Path | Purpose |
 | --- | --- |
-| `%APPDATA%\Orion\` | Feature gate markers (`logs.on`, `mcp.on`, `net.on`, `raknet.on`, `internal-ui.off`, `autoexec.off`, `fps-overlay.on`, `auto-update.on`). |
-| `%LOCALAPPDATA%\Orion\port.token` | Per-injection communication token for TCP `6969`. |
-| `%LOCALAPPDATA%\Orion\mcp.token` | MCP bearer token while MCP is running. |
-| `%LOCALAPPDATA%\Orion\Crashlogs\` | Crash reports with version, offsets, registers and stack data. |
-| `Orion/workspace/` | Script workspace directory (`readfile`, `writefile`, `getcustomasset`, smoke results). Located beside the client version folders (for ExploitStrap: `%LOCALAPPDATA%\ExploitStrap\Versions\Orion\Workspace`; fallback: `%LOCALAPPDATA%\Roblox\Versions\Orion\Workspace`). |
-| `Orion/autoexec/` | Auto-executed `.txt` / `.lua` / `.luau` scripts watched by the module. |
-| `Orion/Scripts/` | Script directory created alongside the workspace. |
+| `%APPDATA%\Pollery\` | Feature gate markers (`logs.on`, `mcp.on`, `net.on`, `raknet.on`, `internal-ui.off`, `autoexec.off`, `fps-overlay.on`, `auto-update.on`). |
+| `%LOCALAPPDATA%\Pollery\port.token` | Per-injection communication token for TCP `6969`. |
+| `%LOCALAPPDATA%\Pollery\mcp.token` | MCP bearer token while MCP is running. |
+| `%LOCALAPPDATA%\Pollery\Crashlogs\` | Crash reports with version, offsets, registers and stack data. |
+| `Pollery/workspace/` | Script workspace directory (`readfile`, `writefile`, `getcustomasset`, smoke results). Located beside the client version folders (for ExploitStrap: `%LOCALAPPDATA%\ExploitStrap\Versions\Pollery\Workspace`; fallback: `%LOCALAPPDATA%\Roblox\Versions\Pollery\Workspace`). |
+| `Pollery/autoexec/` | Auto-executed `.txt` / `.lua` / `.luau` scripts watched by the module. |
+| `Pollery/Scripts/` | Script directory created alongside the workspace. |
 | `Logs.log` / `Logs.prev.log` | Diagnostic log next to `Module.dll` when `logs.on` is present. |
 
 ---
@@ -615,7 +615,7 @@ module/
 ├─ third_party/                  Vendored native dependencies
 ├─ assets/                       README logo and documentation assets
 ├─ .github/workflows/            CI, clang-format and release workflows
-├─ Orion.vcxproj / Orion.sln     Visual Studio project
+├─ Pollery.vcxproj / Pollery.sln     Visual Studio project
 ├─ README.md
 └─ LICENSE
 ```
@@ -628,20 +628,20 @@ module/
 | --- | --- |
 | Module does not attach | Confirm the client version matches `ModuleInfo::SupportedClientVersion` and offsets in `src/core/roblox/offsets/client.hpp` match the installed client. Check emulator `emu.ini` / `emu_status.txt` and `boot.log`. |
 | `VersionGuard` failure | Update offsets for the current Roblox build and keep `SupportedClientVersion` / `SupportedClientTag` in sync with `module_info.hpp`. |
-| No `Logs.log` | Create `%APPDATA%\Orion\logs.on` before launching; logging is off by default. |
-| Script sender rejects payload | Re-read `%LOCALAPPDATA%\Orion\port.token`; stale tokens are rejected. Ensure the script is under the 8 MiB limit. |
-| `net` or `raknet` is nil | Both libraries are disabled by default. Create `%APPDATA%\Orion\net.on` or `raknet.on` and reinject/rejoin. |
-| MCP tools unavailable | Enable `mcp.on` (or Settings → General), confirm the loopback port range `38210-38229`, and use the current token from `%LOCALAPPDATA%\Orion\mcp.token`. |
-| Internal UI hotkeys do nothing | Check `%APPDATA%\Orion\internal-ui.off`; removing it restores the panel and its hotkeys on the next poll/inject. |
-| Auto-exec scripts do not run | Check `%APPDATA%\Orion\autoexec.off` and place scripts in the `Orion/autoexec` directory. |
+| No `Logs.log` | Create `%APPDATA%\Pollery\logs.on` before launching; logging is off by default. |
+| Script sender rejects payload | Re-read `%LOCALAPPDATA%\Pollery\port.token`; stale tokens are rejected. Ensure the script is under the 8 MiB limit. |
+| `net` or `raknet` is nil | Both libraries are disabled by default. Create `%APPDATA%\Pollery\net.on` or `raknet.on` and reinject/rejoin. |
+| MCP tools unavailable | Enable `mcp.on` (or Settings → General), confirm the loopback port range `38210-38229`, and use the current token from `%LOCALAPPDATA%\Pollery\mcp.token`. |
+| Internal UI hotkeys do nothing | Check `%APPDATA%\Pollery\internal-ui.off`; removing it restores the panel and its hotkeys on the next poll/inject. |
+| Auto-exec scripts do not run | Check `%APPDATA%\Pollery\autoexec.off` and place scripts in the `Pollery/autoexec` directory. |
 | Explorer refresh appears frozen | Explorer scans are sliced and capped; a large place can temporarily show the previous snapshot while the new tree builds. Check `Logs.log` and crash dump count before treating it as a hang. |
-| Client crash | Inspect `%LOCALAPPDATA%\Orion\Crashlogs` and preserve the matching `Module.pdb` for symbolization. Do not reuse a PDB from another build. |
+| Client crash | Inspect `%LOCALAPPDATA%\Pollery\Crashlogs` and preserve the matching `Module.pdb` for symbolization. Do not reuse a PDB from another build. |
 
 ---
 
 ## Security and Responsible Use
 
-- The communication listener binds only to `127.0.0.1` and requires the per-process token from `%LOCALAPPDATA%\Orion\port.token`.
+- The communication listener binds only to `127.0.0.1` and requires the per-process token from `%LOCALAPPDATA%\Pollery\port.token`.
 - The MCP listener binds only to loopback and uses bearer-token authentication.
 - `SO_REUSEADDR` is intentionally omitted from the script port.
 - Script payload size, connection count, file path boundaries, feature gates and reflection property writes have explicit limits/guards.
@@ -660,4 +660,4 @@ module/
 
 ## License
 
-Orion Module is distributed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE) for the full text. 
+Pollery Module is distributed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE) for the full text. 

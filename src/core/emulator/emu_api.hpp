@@ -11,14 +11,14 @@
 
 #include <cstdint>
 
-namespace orion::emu_api
+namespace pollery::emu_api
 {
 
 // Version 2 appends telemetry queries after the v1 Api prefix. Version 3
 // appends the RakNet tap queries after the v2 fields. The prefix layout is
 // unchanged so older consumers still read valid leading fields.
 inline constexpr uint32_t VERSION = 3;
-inline constexpr const char* ATTACH_EXPORT = "orion_emu_attach";
+inline constexpr const char* ATTACH_EXPORT = "pollery_emu_attach";
 
 // When a flag actually changes behaviour.
 enum class Effect : int32_t
@@ -219,4 +219,4 @@ static_assert(sizeof(TelemetryEvent) == 64);
 
 using AttachFn = void (*)(const Api*);
 
-} // namespace orion::emu_api
+} // namespace pollery::emu_api

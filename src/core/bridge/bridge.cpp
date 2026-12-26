@@ -109,7 +109,7 @@ std::filesystem::path DataFolder()
     const DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", local, MAX_PATH);
     if (n == 0 || n >= MAX_PATH)
         return std::filesystem::path(L".");
-    return std::filesystem::path(local) / L"Orion";
+    return std::filesystem::path(local) / L"Pollery";
 }
 
 void WriteRegistration(unsigned short port, const std::string& token)
@@ -531,7 +531,7 @@ bool ExplorerDelete(const json& params, json& out, std::string& error)
 
 bool EmulatorStateJson(json& out)
 {
-    const orion::emu_api::Api* api = EmuBridge::Api();
+    const pollery::emu_api::Api* api = EmuBridge::Api();
     if (!api)
     {
         out = json{{"attached", false}};
@@ -547,7 +547,7 @@ bool EmulatorStateJson(json& out)
         flags.push_back(json{
             {"name", f.name ? f.name : ""},
             {"mask", f.mask},
-            {"effect", f.effect == orion::emu_api::Effect::Live ? "live" : "next launch"},
+            {"effect", f.effect == pollery::emu_api::Effect::Live ? "live" : "next launch"},
             {"note", f.note ? f.note : ""},
             {"value", value},
         });
@@ -970,7 +970,7 @@ json Dispatch(const std::string& method, const json& params, bool& ok, std::stri
         }
         if (method == "emulator.setflag")
         {
-            const orion::emu_api::Api* api = EmuBridge::Api();
+            const pollery::emu_api::Api* api = EmuBridge::Api();
             if (!api || !api->flag_set)
             {
                 ok = false;
@@ -983,7 +983,7 @@ json Dispatch(const std::string& method, const json& params, bool& ok, std::stri
         }
         if (method == "emulator.console")
         {
-            const orion::emu_api::Api* api = EmuBridge::Api();
+            const pollery::emu_api::Api* api = EmuBridge::Api();
             if (!api || !api->console)
             {
                 ok = false;
@@ -1020,7 +1020,7 @@ json Dispatch(const std::string& method, const json& params, bool& ok, std::stri
                                     return;
                                 }
                             }
-                            const orion::emu_api::Api* current = EmuBridge::Api();
+                            const pollery::emu_api::Api* current = EmuBridge::Api();
                             if (current && current->console)
                                 current->console(want);
                         }
@@ -1031,7 +1031,7 @@ json Dispatch(const std::string& method, const json& params, bool& ok, std::stri
         }
         if (method == "emulator.seed")
         {
-            const orion::emu_api::Api* api = EmuBridge::Api();
+            const pollery::emu_api::Api* api = EmuBridge::Api();
             if (!api || !api->seed_set)
             {
                 ok = false;

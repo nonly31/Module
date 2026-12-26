@@ -92,7 +92,7 @@ void MainThread(HMODULE hModule)
     BuildIdentity::Initialize();
     PeMarker::Touch();
     Health::Initialize();
-    // Injected from OrionUI.exe? The host drops a per-PID marker before
+    // Injected from PolleryUI.exe? The host drops a per-PID marker before
     // LoadLibrary; switch to external mode so the internal main panel stays
     // hidden while notifications and explorer tools keep rendering.
     {
@@ -100,13 +100,13 @@ void MainThread(HMODULE hModule)
         if (GetEnvironmentVariableW(L"LOCALAPPDATA", local, MAX_PATH) > 0 && local[0])
         {
             std::error_code ec;
-            const std::filesystem::path marker = std::filesystem::path(local) / L"Orion" /
+            const std::filesystem::path marker = std::filesystem::path(local) / L"Pollery" /
                                                  (L"external-" + std::to_wstring(GetCurrentProcessId()) + L".flag");
             if (std::filesystem::exists(marker, ec))
             {
                 std::filesystem::remove(marker, ec);
                 module::core::graphics::ui::SetExternalUIMode(true);
-                LOG_INFO("Module", "Injected from OrionUI; external UI mode enabled");
+                LOG_INFO("Module", "Injected from PolleryUI; external UI mode enabled");
             }
         }
     }
@@ -148,28 +148,28 @@ void MainThread(HMODULE hModule)
         break;
     }
 
-    // Shared data lives in %LOCALAPPDATA%\Roblox\Versions\Orion, next to the
+    // Shared data lives in %LOCALAPPDATA%\Roblox\Versions\Pollery, next to the
     // Roblox version-* folders, so Workspace, Scripts and settings survive
-    // Roblox updates. Fall back to %LOCALAPPDATA%\Roblox\Versions\Orion when
+    // Roblox updates. Fall back to %LOCALAPPDATA%\Roblox\Versions\Pollery when
     // the module path is unknown.
-    std::filesystem::path orionRoot;
+    std::filesystem::path polleryRoot;
     wchar_t modulePath[MAX_PATH] = {};
     if (GetModuleFileNameW(hModule, modulePath, MAX_PATH) > 0)
     {
         const std::filesystem::path moduleDir = std::filesystem::path(modulePath).parent_path();
         if (!moduleDir.empty() && !moduleDir.parent_path().empty())
-            orionRoot = moduleDir.parent_path() / ModuleInfo::ExecutorName;
+            polleryRoot = moduleDir.parent_path() / ModuleInfo::ExecutorName;
     }
-    if (orionRoot.empty())
+    if (polleryRoot.empty())
     {
         char localAppData[MAX_PATH] = {};
         if (GetEnvironmentVariableA(("LOCALAPPDATA"), localAppData, MAX_PATH) && localAppData[0] != '\0')
-            orionRoot = std::filesystem::path(localAppData) / "Roblox" / "Versions" / ModuleInfo::ExecutorName;
+            polleryRoot = std::filesystem::path(localAppData) / "Roblox" / "Versions" / ModuleInfo::ExecutorName;
         else
-            orionRoot = std::filesystem::path(ModuleInfo::ExecutorName);
+            polleryRoot = std::filesystem::path(ModuleInfo::ExecutorName);
     }
-    Shared::workspace_folder = orionRoot / "Workspace";
-    Shared::scripts_folder = orionRoot / "Scripts";
+    Shared::workspace_folder = polleryRoot / "Workspace";
+    Shared::scripts_folder = polleryRoot / "Scripts";
 
     {
         std::error_code ec;
@@ -192,13 +192,13 @@ void MainThread(HMODULE hModule)
     module::core::graphics::graphics->initialize();
     Health::SetComponent("Graphics", module::core::graphics::graphics->is_initialized,
                          module::core::graphics::graphics->is_initialized ? "initialized" : "swapchain not ready");
-    module::core::graphics::ui::c_ui::queue_toast("Orion", "Welcome to Orion");
+    module::core::graphics::ui::c_ui::queue_toast("Pollery", "Welcome to Pollery");
 }
 
-// Called by the emulator (see orion::emu_api::ATTACH_EXPORT) on its loader
+// Called by the emulator (see pollery::emu_api::ATTACH_EXPORT) on its loader
 // thread right after LoadLibraryW. Attach stores the table, then the module
 // thread starts, so the table is in place before the first environment build.
-extern "C" __declspec(dllexport) void orion_emu_attach(const orion::emu_api::Api* api)
+extern "C" __declspec(dllexport) void pollery_emu_attach(const pollery::emu_api::Api* api)
 {
     EmuBridge::Attach(api);
 

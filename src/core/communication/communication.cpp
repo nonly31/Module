@@ -56,7 +56,7 @@ void WriteTokenFile(const std::string& token)
     if (length == 0 || length >= MAX_PATH)
         return;
 
-    const std::filesystem::path path = std::filesystem::path(appdata) / L"Orion" / L"port.token";
+    const std::filesystem::path path = std::filesystem::path(appdata) / L"Pollery" / L"port.token";
     if (!SecureFile::WritePrivateFileAtomic(path, token))
         LOGF("Communication", "Could not write token file");
 }

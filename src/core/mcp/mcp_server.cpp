@@ -74,7 +74,7 @@ std::deque<uint64_t> g_requestTimes;
 
 // ---------------------------------------------------------------------------
 // Token and info file. A fresh token is written to
-// %LOCALAPPDATA%\Orion\mcp.token once per module process, with a DACL that
+// %LOCALAPPDATA%\Pollery\mcp.token once per module process, with a DACL that
 // only grants the current Windows user access. The token stays stable while
 // this process runs so toggling the server off/on does not invalidate config.
 // ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ std::filesystem::path DataFolder()
     const DWORD len = GetEnvironmentVariableW(L"LOCALAPPDATA", buffer, MAX_PATH);
     if (len == 0 || len >= MAX_PATH)
         return {};
-    return std::filesystem::path(std::wstring(buffer, len)) / L"Orion";
+    return std::filesystem::path(std::wstring(buffer, len)) / L"Pollery";
 }
 
 std::string RandomHex(size_t bytes)
@@ -634,7 +634,7 @@ const ToolDef kTools[] =
          "even before a game is loaded.",
          R"J({"type":"object","properties":{}})J", EmbeddedScripts::Id::None, true, 0, &NativeGetHealth},
         {"list_instances",
-         "List Orion-injected Roblox instances known from the shared instance registry, including this instance "
+         "List Pollery-injected Roblox instances known from the shared instance registry, including this instance "
          "(is_self), "
          "pids, loopback control ports, usernames and place/job ids.",
          R"J({"type":"object","properties":{}})J", EmbeddedScripts::Id::None, true, 0, &NativeListInstances},
@@ -655,7 +655,7 @@ const ToolDef kTools[] =
          EmbeddedScripts::Id::None, false, 0, &NativeExecuteOnInstances},
 };
 
-// Lowercase product name used as the MCP server name ("orion", ...).
+// Lowercase product name used as the MCP server name ("pollery", ...).
 std::string ServerName()
 {
     std::string name = ModuleInfo::ExecutorName;
