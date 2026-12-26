@@ -107,6 +107,12 @@ jobs:
         shell: pwsh
         run: python tools/ci_smoke.py
 
+      - name: Setup Rust and rebuild Tovek static library
+        shell: pwsh
+        run: |
+          rustup toolchain install nightly-2026-06-15 --profile minimal
+          powershell -ExecutionPolicy Bypass -File tools/build_tovek.ps1
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
