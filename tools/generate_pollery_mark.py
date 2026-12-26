@@ -9,7 +9,7 @@ WIDTH, HEIGHT = 128, 80
 FIT_W, FIT_H = 120, 72
 
 here = os.path.dirname(os.path.abspath(__file__))
-src = os.path.join(here, "..", "..", "UI", "logo-mark.png")
+src = os.path.join(here, "..", "assets", "logo-mark.png")
 out = os.path.join(here, "..", "src", "renderer", "ui", "pollery_mark.hpp")
 
 mark = Image.open(src).convert("RGBA")
